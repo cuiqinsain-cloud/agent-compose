@@ -58,6 +58,7 @@ type SourceRequest struct {
 	TopicPrefix     string `json:"topic_prefix"`
 	Token           string `json:"token"`
 	TokenHash       string `json:"token_hash"`
+	TokenHeader     string `json:"token_header"`
 	ClearToken      bool   `json:"clear_token"`
 	SignatureType   string `json:"signature_type"`
 	SignatureSecret string `json:"signature_secret"`
@@ -72,6 +73,7 @@ type SourceJSON struct {
 	Provider           string `json:"provider"`
 	TopicPrefix        string `json:"topic_prefix"`
 	HasToken           bool   `json:"has_token"`
+	TokenHeader        string `json:"token_header,omitempty"`
 	SignatureType      string `json:"signature_type,omitempty"`
 	HasSignatureSecret bool   `json:"has_signature_secret"`
 	BodyLimitBytes     int64  `json:"body_limit_bytes,omitempty"`

@@ -120,7 +120,7 @@ WEBHOOK_BODY_LIMIT_BYTES=1048576
 
 - `/api/webhooks/*` 绕过 UI session auth，由 handler 按 webhook source 校验 token。
 - 每个 webhook source 绑定 `topic_prefix` 和 token hash；请求 topic 必须匹配 enabled source。
-- 对外约定请求携带 `Authorization: Bearer <source-token>` 或 `X-WEBHOOK-TOKEN`。
+- 对外约定请求携带 `Authorization: Bearer <source-token>` 或 `X-WEBHOOK-TOKEN`。source 也可设置 `token_header` 从自定义 header（如 `X-Api-Key`）读取 token，内置 header 仍作为回退。
 - source token 比较使用 hash + constant-time compare。
 - `/api/events` 和 `/api/events/*` 使用普通 API/auth 路径，不再依赖 webhook token。
 
@@ -145,6 +145,7 @@ WEBHOOK_BODY_LIMIT_BYTES=1048576
 | `provider` | `github`、`gitlab`、`generic` 等 |
 | `topic_prefix` | 允许写入的 topic 前缀，例如 `webhook.github.` |
 | `token_hash` | source 级 bearer token 哈希，替代明文存储 |
+| `token_header` | 可选，读取 token 的自定义 header，例如 `X-Api-Key`；为空回退到 `Authorization`/`X-WEBHOOK-TOKEN` |
 | `signature_type` | `none`、`github_sha256`、`gitlab_token` |
 | `signature_secret` | provider signature secret，按 secret 机制加密或托管 |
 | `body_limit_bytes` | source 级 body 限制，默认继承全局限制 |

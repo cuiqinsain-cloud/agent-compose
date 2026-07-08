@@ -15,15 +15,37 @@ import (
 	domain "agent-compose/pkg/model"
 )
 
-func PresentedToken(r *http.Request) string {
-	presented := ""
+// PresentedToken extracts the webhook token from the request. When a source
+// configures a custom tokenHeader it is read first; otherwise it falls back to
+// the built-in Authorization: Bearer and X-WEBHOOK-TOKEN headers.
+func PresentedToken(r *http.Request, tokenHeader string) string {
+	if tokenHeader = strings.TrimSpace(tokenHeader); tokenHeader != "" {
+		if value := strings.TrimSpace(r.Header.Get(tokenHeader)); value != "" {
+			return value
+		}
+	}
 	if auth := strings.TrimSpace(r.Header.Get("Authorization")); strings.HasPrefix(strings.ToLower(auth), "bearer ") {
-		presented = strings.TrimSpace(auth[len("bearer "):])
+		return strings.TrimSpace(auth[len("bearer "):])
 	}
-	if presented == "" {
-		presented = strings.TrimSpace(r.Header.Get("X-WEBHOOK-TOKEN"))
+	return strings.TrimSpace(r.Header.Get("X-WEBHOOK-TOKEN"))
+}
+
+// ValidateTokenHeader ensures a custom token header name is a valid HTTP field
+// name (RFC 7230 token). Empty is allowed and means "use the default headers".
+func ValidateTokenHeader(name string) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil
 	}
-	return presented
+	if len(name) > 128 {
+		return fmt.Errorf("token_header is too long")
+	}
+	for _, r := range name {
+		if r <= ' ' || r >= 0x7f || strings.ContainsRune(":()<>@,;\\\"/[]?={}", r) {
+			return fmt.Errorf("token_header contains invalid characters")
+		}
+	}
+	return nil
 }
 
 func TokenHash(token string) string {
@@ -31,9 +53,9 @@ func TokenHash(token string) string {
 	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
-func ValidTokenHash(r *http.Request, hash string) bool {
+func ValidTokenHash(r *http.Request, hash, tokenHeader string) bool {
 	hash = strings.TrimSpace(hash)
-	token := PresentedToken(r)
+	token := PresentedToken(r, tokenHeader)
 	if hash == "" || token == "" {
 		return false
 	}

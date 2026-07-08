@@ -22,8 +22,19 @@ func TestWebhookHelpersAndQueueCoverageWorkflows(t *testing.T) {
 	req.Header.Set("X-GitHub-Delivery", "delivery-1")
 	req.Header.Set("User-Agent", "tester")
 	req.RemoteAddr = "127.0.0.1:1234"
-	if PresentedToken(req) != "token" || !ValidTokenHash(req, TokenHash("token")) {
+	if PresentedToken(req, "") != "token" || !ValidTokenHash(req, TokenHash("token"), "") {
 		t.Fatalf("token helpers failed")
+	}
+	custom, _ := http.NewRequest(http.MethodPost, "https://example.test/hooks", strings.NewReader(`{}`))
+	custom.Header.Set("X-Api-Key", "custom-token")
+	if PresentedToken(custom, "X-Api-Key") != "custom-token" || !ValidTokenHash(custom, TokenHash("custom-token"), "X-Api-Key") {
+		t.Fatalf("custom token header helpers failed")
+	}
+	if err := ValidateTokenHeader("X-Api-Key"); err != nil {
+		t.Fatalf("ValidateTokenHeader rejected valid header: %v", err)
+	}
+	if ValidateTokenHeader("bad header") == nil {
+		t.Fatalf("expected invalid token header")
 	}
 	if !RequestContentTypeIsJSON(req) {
 		t.Fatalf("expected JSON content type")
