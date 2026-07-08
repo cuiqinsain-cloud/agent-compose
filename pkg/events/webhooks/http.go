@@ -288,6 +288,9 @@ func (h routeHandler) handlePutWebhookSource(c echo.Context) error {
 	if req.Enabled != nil {
 		enabled = *req.Enabled
 	}
+	if err := ValidateTokenHeader(req.TokenHeader); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
 	tokenHash := strings.TrimSpace(req.TokenHash)
 	if existing, ok, err := h.store().GetWebhookSource(c.Request().Context(), sourceID); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "failed to load webhook source"})
@@ -316,6 +319,7 @@ func (h routeHandler) handlePutWebhookSource(c echo.Context) error {
 		Provider:        req.Provider,
 		TopicPrefix:     req.TopicPrefix,
 		TokenHash:       tokenHash,
+		TokenHeader:     strings.TrimSpace(req.TokenHeader),
 		SignatureType:   req.SignatureType,
 		SignatureSecret: req.SignatureSecret,
 		BodyLimitBytes:  req.BodyLimitBytes,
@@ -350,7 +354,7 @@ func (h routeHandler) authorizeWebhookRequest(c echo.Context, topic string) (dom
 	}
 	matches := make([]domain.WebhookSource, 0, 1)
 	for _, source := range sources {
-		if source.TokenHash != "" && ValidTokenHash(c.Request(), source.TokenHash) {
+		if source.TokenHash != "" && ValidTokenHash(c.Request(), source.TokenHash, source.TokenHeader) {
 			matches = append(matches, source)
 		}
 	}

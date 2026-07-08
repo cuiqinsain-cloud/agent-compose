@@ -74,6 +74,7 @@ type WebhookSource struct {
 	Provider        string    `json:"provider"`
 	TopicPrefix     string    `json:"topic_prefix"`
 	TokenHash       string    `json:"token_hash,omitempty"`
+	TokenHeader     string    `json:"token_header,omitempty"`
 	SignatureType   string    `json:"signature_type,omitempty"`
 	SignatureSecret string    `json:"signature_secret,omitempty"`
 	BodyLimitBytes  int64     `json:"body_limit_bytes,omitempty"`

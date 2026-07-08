@@ -142,7 +142,9 @@ Current implementation:
 - Each webhook source binds `topic_prefix` and token hash; request topic must
   match an enabled source.
 - External callers should send `Authorization: Bearer <source-token>` or
-  `X-WEBHOOK-TOKEN`.
+  `X-WEBHOOK-TOKEN`. A source may also set `token_header` to read the token from
+  a custom header (for example `X-Api-Key`); the built-in headers remain as
+  fallback.
 - Source token comparison uses hash + constant-time compare.
 - `/api/events` and `/api/events/*` use normal API/auth path and no longer
   depend on webhook token.
@@ -174,6 +176,7 @@ management API:
 | `provider` | `github`, `gitlab`, `generic`, etc. |
 | `topic_prefix` | Allowed topic prefix, for example `webhook.github.` |
 | `token_hash` | Source-level bearer token hash, replacing plaintext storage |
+| `token_header` | Optional custom header the token is read from, for example `X-Api-Key`; empty falls back to `Authorization`/`X-WEBHOOK-TOKEN` |
 | `signature_type` | `none`, `github_sha256`, `gitlab_token` |
 | `signature_secret` | Provider signature secret, encrypted or managed by secret mechanism |
 | `body_limit_bytes` | Source-level body limit; defaults to global limit |
